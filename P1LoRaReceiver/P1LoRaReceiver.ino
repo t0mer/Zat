@@ -113,6 +113,10 @@ static bool setupButtonTracking = false;
 static bool setupButtonHandled = false;
 // Availability topics are retained; republish them so HA recovers if the broker loses them
 static const uint32_t AVAILABILITY_REPUBLISH_MS = 30000;
+// Discovery is retained, but a manual delete (or a broker that lost it) leaves HA empty until
+// the next trigger. A slow heartbeat republish self-heals within this interval.
+static const uint32_t DISCOVERY_REPUBLISH_MS = 600000;
+static uint32_t lastDiscoveryMs = 0;
 static uint32_t packets = 0;
 static uint32_t lostPackets = 0;
 static int32_t lastSeq = -1;
@@ -682,8 +686,10 @@ static void serviceNetwork() {
     }
   }
   mqtt.loop();
+  if (millis() - lastDiscoveryMs >= DISCOVERY_REPUBLISH_MS) discoveryDue = true;
   if (discoveryDue) {
     discoveryDue = false;
+    lastDiscoveryMs = millis();
     publishDiscovery();
     if (receiverState.meterOnline && receiverState.hasLatestReading) {
       if (receiverState.hasLastRssi) {
