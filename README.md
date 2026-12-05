@@ -48,7 +48,8 @@ new unique IDs, so while the old ones are still registered, Home Assistant names
 - **Sets up the modem by itself.** At every boot, each ESP32 puts its DX-LR22 into AT mode,
   reads every setting and changes only the ones that differ from `config.h`.
 - **Home Assistant MQTT discovery.** 23 meter/diagnostic sensors plus LoRa, Wi-Fi, and MQTT
-  connectivity sensors, with retained states. Discovery is sent again when Home Assistant restarts.
+  connectivity sensors, with retained states. Discovery is sent again when Home Assistant restarts,
+  on every MQTT reconnect, and as a heartbeat every 10 minutes so deleted discovery self-heals.
 - **Availability tracking:**
   - Meter entities become unavailable when no meter data arrives for 20 s.
   - The `LoRa link` sensor turns off after 75 s without any packet.
